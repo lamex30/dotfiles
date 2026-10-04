@@ -13,9 +13,16 @@ window {{ background: {C['bg']}; border: 2px solid {C['accent']}; }}
 label {{ color: {C['fg']}; font: 11pt "JetBrainsMono Nerd Font"; }}
 .dim {{ color: {C['dim']}; font-size: 10pt; }}
 .big {{ font-size: 20pt; color: {C['accent']}; }}
-scale trough {{ background: {C['inactive']}; min-height: 6px; border: none; border-radius: 0; }}
+.ficon {{ font-size: 18pt; color: {C['accent']}; }}
+.scale trough {{ background: {C['inactive']}; min-height: 6px; border: none; border-radius: 0; }}
 scale highlight {{ background: {C['accent']}; border: none; border-radius: 0; }}
 scale slider {{ background: {C['fg']}; min-width: 14px; min-height: 14px; border: none; border-radius: 0; margin: -5px 0; }}
+switch {{ background: {C['inactive']}; border: none; border-radius: 0; min-height: 18px; margin: 0; }}
+switch:checked {{ background: {C['accent']}; }}
+switch slider {{ background: {C['fg']}; border: none; border-radius: 0; min-width: 16px; min-height: 16px; }}
+button {{ background: transparent; border: none; box-shadow: none; color: {C['dim']}; padding: 0 6px; }}
+button:hover {{ color: {C['accent']}; }}
+button label {{ color: inherit; }}
 """.encode()
 
 def read(p, d=""):
@@ -54,16 +61,42 @@ win = Gtk.Window(title="power-popup")
 win.set_wmclass("power-popup", "power-popup")
 win.set_decorated(False); win.set_default_size(300, -1)
 win.set_type_hint(Gdk.WindowTypeHint.DIALOG)
+import sys, os as _os
+sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from popup_geo import place_under_panel
+place_under_panel(win)
 box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
 for m in ("top", "bottom", "start", "end"): getattr(box, f"set_margin_{m}")(16)
 win.add(box)
 
+def battery_glyph(cap, status):
+    """Nerd Font battery glyph, matching the polybar ramp."""
+    if status == "Charging":
+        return "󰂄"
+    if cap >= 100:
+        return "󰁹"
+    for limit, glyph in ((95, "󰂂"), (80, "󰂀"), (60, "󰁾"),
+                         (40, "󰁼"), (20, "󰁺"), (0, "󰂎")):
+        if cap >= limit:
+            return glyph
+    return "󰂎"
+
+
 bat = battery()
 if bat:
     cap, status, eta = bat
-    big = Gtk.Label(label=f"{cap}%", xalign=0); big.get_style_context().add_class("big")
-    st = Gtk.Label(label=status + (f" · {eta}" if eta else ""), xalign=0); st.get_style_context().add_class("dim")
-    box.pack_start(big, False, False, 0); box.pack_start(st, False, False, 0)
+    # icon + percentage on one line
+    bat_row = Gtk.Box(spacing=8)
+    icon = Gtk.Label(label=battery_glyph(int(cap) if cap.isdigit() else 0, status), xalign=0)
+    icon.get_style_context().add_class("ficon")
+    big = Gtk.Label(label=f"{cap}%", xalign=0)
+    big.get_style_context().add_class("big")
+    bat_row.pack_start(icon, False, False, 0)
+    bat_row.pack_start(big, False, False, 0)
+    st = Gtk.Label(label=status + (f" · {eta}" if eta else ""), xalign=0)
+    st.get_style_context().add_class("dim")
+    box.pack_start(bat_row, False, False, 0)
+    box.pack_start(st, False, False, 0)
     box.pack_start(Gtk.Separator(), False, False, 6)
 
 bl = Gtk.Label(label="Brightness", xalign=0)

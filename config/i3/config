@@ -17,26 +17,37 @@ include ~/.config/i3/colors.conf
 for_window [window_role="pop-up"] floating enable
 for_window [window_type="dialog"] floating enable
 for_window [class="Arandr"] floating enable
+# Affinity (runs through Wine): always floating
+for_window [class="(?i)affinity|photo\.exe|designer\.exe|publisher\.exe"] floating enable
+for_window [title="(?i)^affinity"] floating enable
 for_window [class="(?i)pavucontrol"] floating enable, resize set 460 520, move position mouse, sticky enable
-for_window [class="power-popup"] floating enable, border none, move position mouse, sticky enable
-for_window [class="notif-popup"] floating enable, border none, move position mouse, sticky enable
-for_window [class="bt-popup"] floating enable, border none, move position mouse, sticky enable
-for_window [class="volume-popup"] floating enable, border none, move position mouse, sticky enable
+for_window [class="power-popup"] floating enable, border none, sticky enable
+# notif-popup is a docked full-height side panel: it positions itself under the
+# bar against the right edge, so it must not be moved to the pointer.
+for_window [class="notif-popup"] floating enable, border none, sticky enable
+for_window [class="bt-popup"] floating enable, border none, sticky enable
+for_window [class="volume-popup"] floating enable, border none, sticky enable
+# popups place themselves below the polybar via scripts/popup_geo.py, so i3
+# must not drag them to the pointer (that dropped them on top of the bar)
+for_window [class="net-popup"] floating enable, border none, sticky enable
+for_window [class="calendar"] floating enable, border none, sticky enable
 for_window [class="wallpicker"] floating enable, border none, move position center
 
 # ─────────────── автозапуск ───────────────
 exec_always --no-startup-id setxkbmap -layout us,ru -option '' -option grp:caps_toggle
-exec --no-startup-id picom -b
 exec_always --no-startup-id ~/.config/i3/scripts/restart.sh dunst
-exec_always --no-startup-id ~/.config/i3/scripts/restart.sh nm-applet
-exec --no-startup-id lxpolkit
+# nm-applet не запускаем: сеть показывает свой виджет в панели + net-popup.py
+# (exec_always --no-startup-id ~/.config/i3/scripts/restart.sh nm-applet)
+exec --no-startup-id /usr/libexec/xfce-polkit
 exec --no-startup-id ~/.config/i3/scripts/copyq-setup.sh
 exec_always --no-startup-id ~/.config/i3/scripts/restart.sh xss-lock xss-lock --transfer-sleep-lock -- ~/.config/i3/scripts/lock.sh
 exec_always --no-startup-id ~/.config/i3/scripts/wallpaper.sh
 exec_always --no-startup-id ~/.config/polybar/launch.sh
 exec_always --no-startup-id ~/.config/i3/scripts/bar-sidebuttons.sh
 exec_always --no-startup-id ~/.config/i3/scripts/clock-hover.sh
+exec_always --no-startup-id ~/.config/i3/scripts/restart.sh skippy-xd skippy-xd --start-daemon
 exec_always --no-startup-id ~/.config/i3/scripts/mouse.sh
+exec --no-startup-id ~/.config/i3/scripts/touchpad.sh off
 exec_always --no-startup-id ~/.config/i3/scripts/osd.sh
 exec_always --no-startup-id ~/.config/i3/scripts/cursor.sh
 exec_always --no-startup-id ~/.config/i3/scripts/zoom.sh start
@@ -50,17 +61,20 @@ exec --no-startup-id ~/.config/i3/scripts/autostart-apps.sh
 
 # ─────────────── приложения ───────────────
 bindsym $mod+Return exec alacritty
-bindsym Ctrl+Mod1+t exec alacritty
 bindsym $mod+e exec dolphin
 bindsym $mod+Mod1+e exec alacritty -e yazi
 bindsym Ctrl+Shift+Escape exec alacritty -e btop
 bindsym $mod+p exec arandr
 bindsym $mod+w exec --no-startup-id ~/.config/i3/scripts/wallpicker.sh
+# private space: Meta+H enter/leave, Meta+Shift+H send/return the focused window
+bindsym $mod+h exec --no-startup-id ~/.config/i3/scripts/private.py go
+bindsym $mod+Shift+h exec --no-startup-id ~/.config/i3/scripts/private.py move
+bindsym $mod+m exec --no-startup-id ~/.config/i3/scripts/power-menu.sh
 
 bindsym $mod+space exec --no-startup-id rofi -show drun
 bindsym Mod1+F2 exec --no-startup-id rofi -show run
-bindsym $mod+Tab exec --no-startup-id rofi -show window
-bindsym Mod1+Tab exec --no-startup-id rofi -show window
+# overview: all windows of this workspace (skippy-xd)
+bindsym $mod+Tab exec --no-startup-id skippy-xd --expose
 bindsym $mod+v exec --no-startup-id ~/.config/i3/scripts/clip.sh
 
 # screen off / lock + screen off
@@ -69,10 +83,7 @@ bindsym --release $mod+l exec --no-startup-id ~/.config/i3/scripts/lock-off.sh
 
 # скриншоты -> ~/Pictures/Screenshots/ps_ДАТА.png + в буфер
 bindsym $mod+Shift+s exec --no-startup-id ~/.config/i3/scripts/screenshot.sh region
-bindsym Print exec --no-startup-id ~/.config/i3/scripts/screenshot.sh region
 bindsym $mod+Ctrl+s exec --no-startup-id ~/.config/i3/scripts/screenshot.sh full
-bindsym Shift+Print exec --no-startup-id ~/.config/i3/scripts/screenshot.sh full
-bindsym $mod+Print exec --no-startup-id ~/.config/i3/scripts/screenshot.sh window
 # full screenshot in 3s (for open menus/popups, they block all hotkeys in X11)
 bindsym $mod+Mod1+s exec --no-startup-id ~/.config/i3/scripts/screenshot.sh delay
 
@@ -80,9 +91,9 @@ bindsym Mod1+F10 exec --no-startup-id obs-cmd replay save
 
 # ─────────────── окна ───────────────
 bindsym $mod+q kill
-bindsym $mod+Ctrl+Escape exec --no-startup-id xkill
+# Win+Shift+Esc: xkill — курсор превращается в череп, клик по окну убивает его
+bindsym $mod+Shift+Escape exec --no-startup-id xkill
 
-bindsym $mod+h focus left
 bindsym $mod+j focus down
 bindsym $mod+k focus up
 bindsym $mod+Left focus left
@@ -90,7 +101,6 @@ bindsym $mod+Down focus down
 bindsym $mod+Up focus up
 bindsym $mod+Right focus right
 
-bindsym $mod+Shift+h move left
 bindsym $mod+Shift+j move down
 bindsym $mod+Shift+k move up
 bindsym $mod+Shift+l move right
@@ -105,19 +115,12 @@ bindsym $mod+Ctrl+k resize shrink height 30 px or 3 ppt
 bindsym $mod+Ctrl+j resize grow height 30 px or 3 ppt
 
 bindsym $mod+f floating toggle
-bindsym $mod+Shift+space focus mode_toggle
 bindsym F11 fullscreen toggle
 bindsym $mod+Ctrl+F6 move position center
 
 # раскладки (аналоги Krohnkite)
-bindsym $mod+t layout default
-bindsym $mod+m layout tabbed
-bindsym $mod+r layout toggle split
-bindsym $mod+Shift+r split toggle
 
 # «свернуть» / «вернуть»
-bindsym $mod+minus move scratchpad
-bindsym $mod+BackSpace scratchpad show
 
 # Meta + right-drag: resize by edge (3x3 zones, like KDE)
 bindsym --whole-window $mod+button3 exec --no-startup-id python3 ~/.config/i3/scripts/resize-drag.py
@@ -179,6 +182,10 @@ bindsym XF86MonBrightnessUp exec --no-startup-id ~/.config/i3/scripts/media.sh b
 bindsym XF86MonBrightnessDown exec --no-startup-id ~/.config/i3/scripts/media.sh bri-down
 bindsym Shift+XF86MonBrightnessUp exec --no-startup-id ~/.config/i3/scripts/media.sh bri-up-small
 bindsym Shift+XF86MonBrightnessDown exec --no-startup-id ~/.config/i3/scripts/media.sh bri-down-small
+
+# touchpad: off by default, Meta+Ctrl+F12 toggles
+bindsym $mod+Ctrl+F12 exec --no-startup-id ~/.config/i3/scripts/touchpad.sh toggle
+bindsym XF86TouchpadToggle exec --no-startup-id ~/.config/i3/scripts/touchpad.sh toggle
 
 bindsym XF86AudioPlay exec --no-startup-id playerctl play-pause
 bindsym XF86AudioPause exec --no-startup-id playerctl pause

@@ -6,6 +6,8 @@ configuration {
   show-icons: true;
   font: "JetBrainsMono Nerd Font 11";
   drun-display-format: "{name}";
+  display-drun: "wired";
+  display-run: "run";
 }
 * {
   background-color: transparent;

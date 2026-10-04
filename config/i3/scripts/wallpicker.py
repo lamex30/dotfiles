@@ -2,7 +2,7 @@
 # Wallpaper picker: big centered window with a thumbnail grid of a folder (subfolders included).
 # "Change folder" picks another folder; the choice is remembered until changed again.
 # Click a wallpaper -> it is applied and the whole system is re-themed from it.
-import hashlib, json, os, subprocess, threading, gi
+import hashlib, json, os, subprocess, threading, time, gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, Gdk, GLib, GdkPixbuf, Pango
 
@@ -128,6 +128,26 @@ change.connect("clicked", pick_folder)
 close.connect("clicked", lambda *_: Gtk.main_quit())
 win.connect("key-press-event", lambda w, e: Gtk.main_quit() if e.keyval == Gdk.KEY_Escape else None)
 win.connect("destroy", Gtk.main_quit)
+
+# This is a fullscreen overlay: while it is up nothing else can be clicked, so
+# clicking away must dismiss it. Gated on the window having held focus once, so
+# the focus shuffle right after mapping does not close it immediately.
+_won = {"v": False}
+_opened = time.monotonic()
+
+def _focus_in(_w, _e):
+    _won["v"] = True
+    return False
+
+def _focus_out(_w, _e):
+    if _won["v"] and (time.monotonic() - _opened) > 0.6:
+        GLib.timeout_add(150, Gtk.main_quit)
+    return False
+
+win.connect("focus-in-event", _focus_in)
+win.connect("focus-out-event", _focus_out)
+
 load_folder()
-win.show_all(); win.present()
+win.show_all()
+win.present_with_time(Gdk.CURRENT_TIME)
 Gtk.main()

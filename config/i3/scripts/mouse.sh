@@ -1,6 +1,6 @@
 #!/bin/sh
 # No acceleration (flat profile), speed 0 = 1:1 movement. Range -1..1.
-SPEED=0
+SPEED=-0.07
 for id in $(xinput list | grep 'slave  pointer' | sed -n 's/.*id=\([0-9]*\).*/\1/p'); do
   props=$(xinput list-props "$id")
   echo "$props" | grep -q 'libinput Accel Speed (' || continue

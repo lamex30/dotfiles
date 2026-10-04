@@ -1,10 +1,10 @@
 {
-  "bg": "#141414",
-  "bg_alt": "#212121",
-  "inactive": "#333333",
-  "fg": "#e0e0e0",
-  "dim": "#808080",
-  "accent": "#db8095",
-  "accent2": "#e0a390",
+  "bg": "#131316",
+  "bg_alt": "#1e1e24",
+  "inactive": "#2f2f37",
+  "fg": "#dedee3",
+  "dim": "#75758a",
+  "accent": "#b981da",
+  "accent2": "#d897d1",
   "urgent": "#ef6c7c"
 }

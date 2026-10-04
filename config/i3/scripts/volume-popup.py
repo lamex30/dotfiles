@@ -40,6 +40,10 @@ prov = Gtk.CssProvider(); prov.load_from_data(CSS)
 Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), prov, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 win = Gtk.Window(title="volume-popup"); win.set_wmclass("volume-popup", "volume-popup")
 win.set_decorated(False); win.set_default_size(400, -1); win.set_type_hint(Gdk.WindowTypeHint.DIALOG)
+import sys, os as _os
+sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from popup_geo import place_under_panel
+place_under_panel(win)
 outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
 for m in ("top", "bottom", "start", "end"): getattr(outer, f"set_margin_{m}")(14)
 win.add(outer)

@@ -1,0 +1,97 @@
+// Template: theme.py renders it into config.jsonc with the wallpaper colors.
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "file",
+    "source": "~/.config/fastfetch/logo/wired.txt",
+    "position": "top",
+    "color": {
+      "1": "38;2;185;129;218",
+      "2": "38;2;216;151;209"
+    },
+    "padding": {
+      "top": 1,
+      "left": 1,
+      "right": 0
+    }
+  },
+  "display": {
+    "separator": "  ",
+    "color": {
+      "keys": "38;2;222;222;227",
+      "output": "38;2;222;222;227"
+    }
+  },
+  "modules": [
+    {
+      "type": "title",
+      "key": "\u001b[38;2;185;129;218m\u001b[48;2;185;129;218m\u001b[38;2;19;19;22m󰀄 user  \u001b[0m\u001b[38;2;185;129;218m\u001b[0m",
+      "format": "{user-name}\u001b[0m\u001b[38;2;117;117;138m@{host-name}"
+    },
+    {
+      "type": "os",
+      "key": "\u001b[38;2;185;129;218m\u001b[48;2;185;129;218m\u001b[38;2;19;19;22m󰌽 distro\u001b[0m\u001b[38;2;185;129;218m\u001b[0m",
+      "format": "{pretty-name}"
+    },
+    {
+      "type": "kernel",
+      "key": "\u001b[38;2;185;129;218m\u001b[48;2;185;129;218m\u001b[38;2;19;19;22m󰘚 kernel\u001b[0m\u001b[38;2;185;129;218m\u001b[0m",
+      "format": "{release}"
+    },
+    {
+      "type": "wm",
+      "key": "\u001b[38;2;185;129;218m\u001b[48;2;185;129;218m\u001b[38;2;19;19;22m󰕮 wm    \u001b[0m\u001b[38;2;185;129;218m\u001b[0m",
+      "format": "{pretty-name}"
+    },
+    {
+      "type": "shell",
+      "key": "\u001b[38;2;185;129;218m\u001b[48;2;185;129;218m\u001b[38;2;19;19;22m󰆍 shell \u001b[0m\u001b[38;2;185;129;218m\u001b[0m",
+      "format": "{pretty-name}"
+    },
+    {
+      "type": "packages",
+      "key": "\u001b[38;2;185;129;218m\u001b[48;2;185;129;218m\u001b[38;2;19;19;22m󰏖 pkgs  \u001b[0m\u001b[38;2;185;129;218m\u001b[0m",
+      "format": "{all}"
+    },
+    "break",
+    {
+      "type": "cpu",
+      "key": "\u001b[38;2;216;151;209m\u001b[48;2;216;151;209m\u001b[38;2;19;19;22m󰻠 cpu   \u001b[0m\u001b[38;2;216;151;209m\u001b[0m",
+      "format": "{name}"
+    },
+    {
+      "type": "gpu",
+      "key": "\u001b[38;2;216;151;209m\u001b[48;2;216;151;209m\u001b[38;2;19;19;22m󰢮 gpu   \u001b[0m\u001b[38;2;216;151;209m\u001b[0m",
+      "hideType": "integrated",
+      "format": "{name}"
+    },
+    {
+      "type": "memory",
+      "key": "\u001b[38;2;216;151;209m\u001b[48;2;216;151;209m\u001b[38;2;19;19;22m󰍛 memory\u001b[0m\u001b[38;2;216;151;209m\u001b[0m",
+      "format": "{used} | {total}"
+    },
+    {
+      "type": "disk",
+      "key": "\u001b[38;2;216;151;209m\u001b[48;2;216;151;209m\u001b[38;2;19;19;22m󰋊 root  \u001b[0m\u001b[38;2;216;151;209m\u001b[0m",
+      "folders": "/",
+      "format": "{size-used} / {size-total}"
+    },
+    "break",
+    {
+      "type": "uptime",
+      "key": "\u001b[38;2;47;47;55m\u001b[48;2;47;47;55m\u001b[38;2;222;222;227m󰥔 uptime\u001b[0m\u001b[38;2;47;47;55m\u001b[0m",
+      "format": "{hours}h {minutes}m"
+    },
+    {
+      "type": "command",
+      "key": "\u001b[38;2;47;47;55m\u001b[48;2;47;47;55m\u001b[38;2;222;222;227m󰃭 age   \u001b[0m\u001b[38;2;47;47;55m\u001b[0m",
+      "text": "born=$(stat -c %W / 2>/dev/null); if [ -z \"$born\" ] || [ \"$born\" -le 0 ]; then born=$(stat -c %Y / 2>/dev/null); fi; now=$(date +%s); diff=$((now-born)); echo \"$((diff/86400))d $((diff%86400/3600))h\""
+    },
+    "break",
+    {
+      "type": "colors",
+      "paddingLeft": 1,
+      "symbol": "block"
+    }
+  ]
+}

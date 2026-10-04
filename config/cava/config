@@ -7,6 +7,7 @@ bar_spacing = 1
 framerate = 60
 
 [input]
+method = "pulse"
 source = auto
 
 [output]
@@ -17,12 +18,12 @@ mono_option = average
 [color]
 gradient = 1
 gradient_count = 6
-gradient_color_1 = '#c6437a'
-gradient_color_2 = '#cf6384'
-gradient_color_3 = '#d98296'
-gradient_color_4 = '#e099a4'
-gradient_color_5 = '#e7b1b4'
-gradient_color_6 = '#eec8cd'
+gradient_color_1 = '#7f4ebc'
+gradient_color_2 = '#9e6bc7'
+gradient_color_3 = '#b789d2'
+gradient_color_4 = '#ca9fdb'
+gradient_color_5 = '#dab5e3'
+gradient_color_6 = '#e3cbeb'
 
 [smoothing]
 noise_reduction = 77
